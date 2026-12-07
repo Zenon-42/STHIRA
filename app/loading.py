@@ -10,7 +10,7 @@ hand-computed answers without any mesh involved.
 """
 
 
-def calculate_center_of_gravity(items):
+def calculate_center_of_gravity(items, verbose=False):
     """
     Compute the combined center of gravity from a list of mass items.
 
@@ -21,6 +21,8 @@ def calculate_center_of_gravity(items):
             "name"     : str
             "mass"     : float, kg
             "position" : (x, y, z) in meters, model coordinates
+    verbose : bool
+        If True, print the CG diagnostic block.
 
     Returns
     -------
@@ -33,13 +35,15 @@ def calculate_center_of_gravity(items):
     """
 
     if not items:
-        print("\n[CG] No mass items provided.\n")
+        if verbose:
+            print("\n[CG] No mass items provided.\n")
         return None
 
     total_mass = sum(item["mass"] for item in items)
 
     if total_mass <= 0:
-        print("\n[CG] Total mass is zero or negative.\n")
+        if verbose:
+            print("\n[CG] Total mass is zero or negative.\n")
         return None
 
     sum_mx = sum(item["mass"] * item["position"][0] for item in items)
@@ -50,13 +54,14 @@ def calculate_center_of_gravity(items):
     cg_y = sum_my / total_mass
     cg_z = sum_mz / total_mass
 
-    print("\n===== CENTER OF GRAVITY =====")
-    print(f"Items             : {len(items)}")
-    print(f"Total mass        : {total_mass:.6f} kg")
-    print(f"CG X              : {cg_x:.6f} m")
-    print(f"CG Y              : {cg_y:.6f} m")
-    print(f"CG Z              : {cg_z:.6f} m")
-    print("==============================\n")
+    if verbose:
+        print("\n===== CENTER OF GRAVITY =====")
+        print(f"Items             : {len(items)}")
+        print(f"Total mass        : {total_mass:.6f} kg")
+        print(f"CG X              : {cg_x:.6f} m")
+        print(f"CG Y              : {cg_y:.6f} m")
+        print(f"CG Z              : {cg_z:.6f} m")
+        print("==============================\n")
 
     return {
         "total_mass": total_mass,
@@ -66,7 +71,8 @@ def calculate_center_of_gravity(items):
     }
 
 
-def check_equilibrium(total_mass, displacement_mass, tolerance=0.001):
+def check_equilibrium(total_mass, displacement_mass, tolerance=0.001,
+                      verbose=False):
     """
     Compare total loading mass with displaced water mass.
 
@@ -75,23 +81,25 @@ def check_equilibrium(total_mass, displacement_mass, tolerance=0.001):
     """
 
     if total_mass is None or displacement_mass is None:
-        print("\n[Equilibrium] Missing mass information.\n")
+        if verbose:
+            print("\n[Equilibrium] Missing mass information.\n")
         return None
 
     difference = displacement_mass - total_mass
 
-    print("\n===== EQUILIBRIUM CHECK =====")
-    print(f"Loading mass      : {total_mass:.6f} kg")
-    print(f"Displaced mass    : {displacement_mass:.6f} kg")
-    print(f"Difference        : {difference:.6f} kg")
+    if verbose:
+        print("\n===== EQUILIBRIUM CHECK =====")
+        print(f"Loading mass      : {total_mass:.6f} kg")
+        print(f"Displaced mass    : {displacement_mass:.6f} kg")
+        print(f"Difference        : {difference:.6f} kg")
 
-    if abs(difference) <= tolerance:
-        print("Status            : EQUILIBRIUM")
-    elif difference > 0:
-        print("Status            : DISPLACEMENT > LOADING MASS")
-    else:
-        print("Status            : LOADING MASS > DISPLACEMENT")
+        if abs(difference) <= tolerance:
+            print("Status            : EQUILIBRIUM")
+        elif difference > 0:
+            print("Status            : DISPLACEMENT > LOADING MASS")
+        else:
+            print("Status            : LOADING MASS > DISPLACEMENT")
 
-    print("============================\n")
+        print("============================\n")
 
     return difference
