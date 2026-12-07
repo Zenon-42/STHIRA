@@ -1,4 +1,4 @@
-# STHIRA
+# STHIRA -- Ship Hydrostatics & Stability Analysis
 
 STHIRA is a desktop prototype for exploring hydrostatics and intact stability of a hull from an STL mesh. It combines PyVista geometry calculations with a PySide6 interface for viewing the hull, entering a simple loading condition, and inspecting hydrostatic and stability results.
 
